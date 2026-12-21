@@ -12,8 +12,9 @@ concurrency:
 
 jobs:
   build-push:
-    runs-on: blacksmith-4vcpu-ubuntu-2204
+    runs-on: depot-ubuntu-24.04
     permissions:
+      id-token: write # Depot OIDC login
       contents: read
     environment:
       name: prod
@@ -40,13 +41,12 @@ jobs:
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: set up docker builder
-        uses: useblacksmith/setup-docker-builder@v2
-        with:
-          cache-key: leader-elector/release
+        uses: depot/setup-action@v1
 
       - name: build and push leader-elector image
-        uses: useblacksmith/build-push-action@v2
+        uses: depot/build-push-action@v1
         with:
+          project: ${{ vars.DEPOT_PROJECT_ID }}
           context: .
           platforms: linux/amd64,linux/arm64
           push: true
